@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - KUCCPS Compass</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #F9FAFB;
+            color: #374151;
+        }
+        /* ================================
+           NAVIGATION BAR
+           ================================ */
+        .navbar {
+            background: white;
+            padding: 1rem 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #059669, #10B981);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #059669;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #059669;
+        }
+        .nav-links a.active {
+            color: #059669;
+            font-weight: 600;
+        }
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+        .user-name {
+            font-weight: 600;
+            color: #374151;
+        }
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: #DC2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover {
+            background: #B91C1C;
+            transform: translateY(-2px);
+        }
+        /* ================================
+           MAIN CONTENT
+           ================================ */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+        }
+        .header {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .header h1 {
+            font-size: 2rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        .welcome-message {
+            color: #6B7280;
+            font-size: 1rem;
+        }
+        /* ================================
+           STATS GRID
+           ================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #059669;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .stat-card.warning { border-left-color: #F59E0B; }
+        .stat-card.danger { border-left-color: #DC2626; }
+        .stat-card.info { border-left-color: #8B5CF6; }
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+        .stat-label {
+            color: #6B7280;
+            font-size: 0.9rem;
+        }
+        .stat-change {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            color: #6B7280;
+        }
+        .stat-change.positive { color: #059669; }
+        .stat-change.urgent { color: #DC2626; font-weight: 600; }
+        /* ================================
+           CONTENT GRID & CARDS
+           ================================ */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .card-action {
+            color: #059669;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .card-action:hover { text-decoration: underline; }
+        .choice-item, .deadline-item, .university-item {
+            position: relative;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        .choice-item {
+            border: 2px solid #E5E7EB;
+        }
+        .choice-item:hover {
+            border-color: #059669;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.1);
+        }
+        .choice-number {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: #059669;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .course-title { font-weight: 600; margin-bottom: 0.25rem; }
+        .university-name { color: #6B7280; font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .course-details {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+        .detail-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .detail-badge.cutoff { background: #DBEAFE; color: #1E40AF; }
+        .detail-badge.grade { background: #FEF3C7; color: #92400E; }
+        .detail-badge.cluster { background: #F3E8FF; color: #6B21A8; }
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-eligible { background: #D1FAE5; color: #065F46; }
+        .status-review { background: #FEF3C7; color: #92400E; }
+        .deadline-item {
+            display: flex;
+            gap: 1rem;
+            background: #F9FAFB;
+            border-left: 3px solid #059669;
+        }
+        .deadline-item:hover { background: #F3F4F6; transform: translateX(5px); }
+        .deadline-item.urgent { border-left-color: #DC2626; background: #FEF2F2; }
+        .deadline-item.warning { border-left-color: #F59E0B; background: #FFFBEB; }
+        .deadline-date { text-align: center; flex-shrink: 0; }
+        .deadline-day { font-size: 1.5rem; font-weight: 700; }
+        .deadline-month { font-size: 0.75rem; color: #6B7280; text-transform: uppercase; }
+        .deadline-content h4 { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem; }
+        .deadline-content p { font-size: 0.8rem; color: #6B7280; }
+        .deadline-countdown { font-size: 0.75rem; color: #DC2626; margin-top: 0.25rem; font-weight: 600; }
+        .university-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #F9FAFB;
+        }
+        .university-item:hover { background: #F3F4F6; }
+        .university-logo {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #059669, #10B981);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .application-status {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .status-step {
+            text-align: center;
+            padding: 1rem;
+            background: #F9FAFB;
+            border-radius: 8px;
+        }
+        .status-step.completed { background: #D1FAE5; }
+        .status-step.active { background: #FEF3C7; border: 2px solid #F59E0B; }
+        .status-step-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .status-step-label { font-size: 0.85rem; font-weight: 600; }
+        .status-step-status { font-size: 0.75rem; color: #6B7280; margin-top: 0.25rem; }
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .stats-grid, .application-status { grid-template-columns: repeat(2, 1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .nav-links, .user-name { display: none; }
+            .stats-grid, .application-status { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">KC</div>
+                <div class="logo-text">KUCCPS Compass</div>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#" class="active">Dashboard</a></li>
+                <li><a href="#">Course Search</a></li>
+                <li><a href="#">My Applications</a></li>
+                <li><a href="#">Deadlines</a></li>
+                <li><a href="#">Compare</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="user-avatar" id="userAvatar">MM</div>
+                <span class="user-name" id="userName">Michelle Miako</span>
+                <button class="logout-btn" onclick="alert('This is a demo — no login required!')">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1>Welcome back, Michelle! </h1>
+            <p class="welcome-message">Track your KUCCPS application progress and make informed decisions</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">Target</div>
+                <div class="stat-value">4</div>
+                <div class="stat-label">Course Choices Made</div>
+                <div class="stat-change positive">All slots filled</div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-icon">University Building</div>
+                <div class="stat-value">3</div>
+                <div class="stat-label">Universities Selected</div>
+                <div class="stat-change">Across 2 clusters</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-icon">Clock</div>
+                <div class="stat-value">12</div>
+                <div class="stat-label">Days Remaining</div>
+                <div class="stat-change urgent">Warning: Deadline: Dec 15, 2024</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">Clipboard</div>
+                <div class="stat-value">65%</div>
+                <div class="stat-label">Application Complete</div>
+                <div class="stat-change">3 documents pending</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- My Course Choices -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">My Course Choices (4/4)</h2>
+                    <a href="#" class="card-action">Edit Choices →</a>
+                </div>
+                <div class="choice-item">
+                    <div class="choice-number">1</div>
+                    <div class="choice-header">
+                        <div>
+                            <div class="course-title">Bachelor of Computer Science</div>
+                            <div class="university-name">University of Nairobi</div>
+                        </div>
+                        <span class="status-badge status-eligible">Eligible</span>
+                    </div>
+                    <div class="course-details">
+                        <span class="detail-badge cutoff">Cutoff: 42.5 pts</span>
+                        <span class="detail-badge grade">Min Grade: B+</span>
+                        <span class="detail-badge cluster">Cluster: Science</span>
+                    </div>
+                </div>
+                <div class="choice-item">
+                    <div class="choice-number">2</div>
+                    <div class="choice-header">
+                        <div>
+                            <div class="course-title">Bachelor of Information Technology</div>
+                            <div class="university-name">Strathmore University</div>
+                        </div>
+                        <span class="status-badge status-eligible">Eligible</span>
+                    </div>
+                    <div class="course-details">
+                        <span class="detail-badge cutoff">Cutoff: 38.0 pts</span>
+                        <span class="detail-badge grade">Min Grade: B</span>
+                        <span class="detail-badge cluster">Cluster: Tech</span>
+                    </div>
+                </div>
+                <div class="choice-item">
+                    <div class="choice-number">3</div>
+                    <div class="choice-header">
+                        <div>
+                            <div class="course-title">Bachelor of Software Engineering</div>
+                            <div class="university-name">JKUAT</div>
+                        </div>
+                        <span class="status-badge status-eligible">Eligible</span>
+                    </div>
+                    <div class="course-details">
+                        <span class="detail-badge cutoff">Cutoff: 40.0 pts</span>
+                        <span class="detail-badge grade">Min Grade: B+</span>
+                        <span class="detail-badge cluster">Cluster: Science</span>
+                    </div>
+                </div>
+                <div class="choice-item">
+                    <div class="choice-number">4</div>
+                    <div class="choice-header">
+                        <div>
+                            <div class="course-title">Bachelor of Business IT</div>
+                            <div class="university-name">Kenyatta University</div>
+                        </div>
+                        <span class="status-badge status-review">Review Grade</span>
+                    </div>
+                    <div class="course-details">
+                        <span class="detail-badge cutoff">Cutoff: 35.0 pts</span>
+                        <span class="detail-badge grade">Min Grade: C+</span>
+                        <span class="detail-badge cluster">Cluster: Business</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deadlines & Universities -->
+            <div>
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="card-header">
+                        <h2 class="card-title">Critical Deadlines</h2>
+                        <a href="#" class="card-action">View All →</a>
+                    </div>
+                    <div class="deadline-item urgent">
+                        <div class="deadline-date">
+                            <div class="deadline-day">15</div>
+                            <div class="deadline-month">DEC</div>
+                        </div>
+                        <div class="deadline-content">
+                            <h4>KUCCPS Application Closes</h4>
+                            <p>Final submission deadline</p>
+                            <div class="deadline-countdown">12 days remaining</div>
+                        </div>
+                    </div>
+                    <div class="deadline-item warning">
+                        <div class="deadline-date">
+                            <div class="deadline-day">10</div>
+                            <div class="deadline-month">DEC</div>
+                        </div>
+                        <div class="deadline-content">
+                            <h4>Document Upload Deadline</h4>
+                            <p>KCSE certificate & ID copy</p>
+                            <div class="deadline-countdown">7 days remaining</div>
+                        </div>
+                    </div>
+                    <div class="deadline-item">
+                        <div class="deadline-date">
+                            <div class="deadline-day">20</div>
+                            <div class="deadline-month">DEC</div>
+                        </div>
+                        <div class="deadline-content">
+                            <h4>Revision Window Opens</h4>
+                            <p>Edit your course choices</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Selected Universities</h2>
+                    </div>
+                    <div class="university-item">
+                        <div class="university-logo">UoN</div>
+                        <div class="university-info">
+                            <h4>University of Nairobi</h4>
+                            <p>1 course selected • Public</p>
+                        </div>
+                    </div>
+                    <div class="university-item">
+                        <div class="university-logo">SU</div>
+                        <div class="university-info">
+                            <h4>Strathmore University</h4>
+                            <p>1 course selected • Private</p>
+                        </div>
+                    </div>
+                    <div class="university-item">
+                        <div class="university-logo">JK</div>
+                        <div class="university-info">
+                            <h4>JKUAT</h4>
+                            <p>1 course selected • Public</p>
+                        </div>
+                    </div>
+                    <div class="university-item">
+                        <div class="university-logo">KU</div>
+                        <div class="university-info">
+                            <h4>Kenyatta University</h4>
+                            <p>1 course selected • Public</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Progress -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Application Progress</h2>
+            </div>
+            <div class="application-status">
+                <div class="status-step completed">
+                    <div class="status-step-icon">Check</div>
+                    <div class="status-step-label">Profile Created</div>
+                    <div class="status-step-status">Completed</div>
+                </div>
+                <div class="status-step completed">
+                    <div class="status-step-icon">Check</div>
+                    <div class="status-step-label">Courses Selected</div>
+                    <div class="status-step-status">4/4 Choices</div>
+                </div>
+                <div class="status-step active">
+                    <div class="status-step-icon">Document</div>
+                    <div class="status-step-label">Documents Upload</div>
+                    <div class="status-step-status">In Progress</div>
+                </div>
+                <div class="status-step">
+                    <div class="status-step-icon">Submit</div>
+                    <div class="status-step-label">Final Submission</div>
+                    <div class="status-step-status">Pending</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- No login required — pure demo mode -->
+    <script>
+        // Just in case you want to change name easily
+        document.getElementById('welcomeHeader').innerHTML = 'Welcome back, Michelle! Graduation Cap';
+        document.getElementById('userName').textContent = 'Michelle Miako';
+        document.getElementById('userAvatar').textContent = 'MM';
+    </script>
+</body>
+</html>
+
+
